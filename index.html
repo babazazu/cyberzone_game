@@ -10,6 +10,48 @@ body[unresolved] {opacity: 0; display: block; overflow: hidden; position: relati
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<style>
+ /* Скрываем адресную строку и системные элементы браузера */
+ :root { --sat: env(safe-area-inset-top,0px); --sab: env(safe-area-inset-bottom,0px); }
+</style>
+<script>
+// ============ ANDROID IMMERSIVE MODE ============
+// Скрывает статус-бар и навигационную панель.
+// Пользователь может вызвать панели свайпом от края — они скроются снова через 3 сек.
+(function(){
+ function enterImmersive(){
+  const el = document.documentElement;
+  const rq = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullscreen || el.msRequestFullscreen;
+  if (rq) rq.call(el).catch(()=>{});
+  // Android Chrome — скрываем навигацию через Screen API если доступно
+  if (window.screen && window.screen.orientation){
+   window.screen.orientation.lock('landscape').catch(()=>{});
+  }
+ }
+ // Запускаем при первом касании (браузер требует user gesture)
+ let immersiveStarted = false;
+ function onFirstTouch(){
+  if (immersiveStarted) return;
+  immersiveStarted = true;
+  enterImmersive();
+ }
+ document.addEventListener('touchstart', onFirstTouch, { once: true });
+ document.addEventListener('click', onFirstTouch, { once: true });
+ // Возвращаемся в immersive если пользователь вызвал панели свайпом
+ document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement){
+   // Панели показаны — через 4 секунды снова скрываем
+   setTimeout(enterImmersive, 4000);
+  }
+ });
+ document.addEventListener('webkitfullscreenchange', () => {
+  if (!document.webkitFullscreenElement){
+   setTimeout(enterImmersive, 4000);
+  }
+ });
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
